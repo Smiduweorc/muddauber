@@ -12,6 +12,7 @@ import (
 	"os"
 	"os/signal"
 	"path/filepath"
+	"runtime/debug"
 	"strings"
 	"time"
 
@@ -70,8 +71,19 @@ const (
 	scanMax     = 1000
 )
 
-// version is set by scripts/tasks.sh build.
-var version = "dev"
+// version is set by scripts/tasks.sh build and by GoReleaser.
+var version = ""
+
+// currentVersion falls back to what go install records about the module.
+func currentVersion() string {
+	if version != "" {
+		return version
+	}
+	if info, ok := debug.ReadBuildInfo(); ok && info.Main.Version != "" {
+		return info.Main.Version
+	}
+	return "dev"
+}
 
 type usageError struct{ error }
 
@@ -124,7 +136,7 @@ func dispatch(ctx context.Context, args []string, getenv func(string) string, st
 		return err
 	}
 	if args[0] == "--version" {
-		_, err := fmt.Fprintln(stdout, "muddauber", version)
+		_, err := fmt.Fprintln(stdout, "muddauber", currentVersion())
 		return err
 	}
 	command := args[0]

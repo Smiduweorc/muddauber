@@ -247,7 +247,9 @@ func TestHelpAndVersion(t *testing.T) {
 			t.Errorf("%q: exit %d, stdout %q, stderr %q", args, code, stdout, stderr)
 		}
 	}
-	if code, stdout, _ := runCommand(t, nil, "--version"); code != 0 || stdout != "muddauber dev\n" {
+	version = "v1.2.3"
+	t.Cleanup(func() { version = "" })
+	if code, stdout, _ := runCommand(t, nil, "--version"); code != 0 || stdout != "muddauber v1.2.3\n" {
 		t.Errorf("--version: exit %d, stdout %q", code, stdout)
 	}
 }
