@@ -12,11 +12,14 @@ pull request description is complete. It is meant to run in CI.
 
 ## Install/Clone
 
-With Go 1.27.5 or later, in a clone of this repository:
+With Go 1.27.5 or later:
 
 ```sh
-go install ./cmd/muddauber
+go install github.com/Smiduweorc/muddauber/cmd/muddauber@latest
 ```
+
+Each [release](https://github.com/Smiduweorc/muddauber/releases) has binaries for
+Linux, macOS and Windows, and `.deb` and `.rpm` packages.
 
 ## Use
 
@@ -94,17 +97,18 @@ jobs:
         with:
           # The rules of the target branch, so a pull request cannot change them.
           ref: ${{ github.event.pull_request.base.sha }}
-      # Install muddauber here.
+      - run: curl -sSfL https://github.com/Smiduweorc/muddauber/releases/download/v0.1.0/muddauber_0.1.0_linux_amd64.tar.gz | sudo tar -xz -C /usr/local/bin muddauber
       - run: muddauber check
 ```
 
-On GitLab, in `.gitlab-ci.yml`, with an image that has muddauber and git:
+On GitLab, in `.gitlab-ci.yml`, with an image that has git, curl and tar:
 
 ```yaml
 description:
   rules:
     - if: $CI_PIPELINE_SOURCE == "merge_request_event"
   script:
+    - curl -sSfL https://github.com/Smiduweorc/muddauber/releases/download/v0.1.0/muddauber_0.1.0_linux_amd64.tar.gz | tar -xz -C /usr/local/bin muddauber
     # The rules of the target branch, so a merge request cannot change them.
     - git fetch --depth 1 "$CI_SERVER_PROTOCOL://gitlab-ci-token:$CI_JOB_TOKEN@$CI_SERVER_HOST:$CI_SERVER_PORT/$CI_MERGE_REQUEST_PROJECT_PATH.git" "$CI_MERGE_REQUEST_TARGET_BRANCH_NAME"
     - git checkout --quiet FETCH_HEAD
@@ -171,7 +175,7 @@ or box in them is incomplete. Each name has to be in one of your templates.
 - If `scan --apply` comments on an issue and then fails to close it, later runs skip
   it. The error names the issue.
 - With only YAML issue forms, `unfilled_template` stops with `no .md templates in ...`.
-- Not yet run on a GitHub pull request from a fork, or on Windows or macOS.
+- Not yet run on a GitHub pull request from a fork.
 
 ## Licence
 
