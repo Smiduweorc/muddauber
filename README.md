@@ -97,7 +97,7 @@ jobs:
         with:
           # The rules of the target branch, so a pull request cannot change them.
           ref: ${{ github.event.pull_request.base.sha }}
-      - run: curl -sSfL https://github.com/Smiduweorc/muddauber/releases/download/v0.1.0/muddauber_0.1.0_linux_amd64.tar.gz | sudo tar -xz -C /usr/local/bin muddauber
+      - run: curl -sSfL https://github.com/Smiduweorc/muddauber/releases/download/v0.1.1/muddauber_0.1.1_linux_amd64.tar.gz | sudo tar -xz -C /usr/local/bin muddauber
       - run: muddauber check
 ```
 
@@ -108,7 +108,7 @@ description:
   rules:
     - if: $CI_PIPELINE_SOURCE == "merge_request_event"
   script:
-    - curl -sSfL https://github.com/Smiduweorc/muddauber/releases/download/v0.1.0/muddauber_0.1.0_linux_amd64.tar.gz | tar -xz -C /usr/local/bin muddauber
+    - curl -sSfL https://github.com/Smiduweorc/muddauber/releases/download/v0.1.1/muddauber_0.1.1_linux_amd64.tar.gz | tar -xz -C /usr/local/bin muddauber
     # The rules of the target branch, so a merge request cannot change them.
     - git fetch --depth 1 "$CI_SERVER_PROTOCOL://gitlab-ci-token:$CI_JOB_TOKEN@$CI_SERVER_HOST:$CI_SERVER_PORT/$CI_MERGE_REQUEST_PROJECT_PATH.git" "$CI_MERGE_REQUEST_TARGET_BRANCH_NAME"
     - git checkout --quiet FETCH_HEAD
