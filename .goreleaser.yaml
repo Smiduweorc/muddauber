@@ -1,0 +1,67 @@
+# YAML forbids tabs, so this file is indented with spaces.
+version: 2
+
+project_name: muddauber
+
+builds:
+  - id: muddauber
+    main: ./cmd/muddauber
+    binary: muddauber
+    env:
+      - CGO_ENABLED=0
+    flags:
+      - -trimpath
+    ldflags:
+      - -s -w -X main.version={{ .Tag }}
+    goos:
+      - linux
+      - darwin
+      - windows
+    goarch:
+      - amd64
+      - arm64
+
+archives:
+  - id: default
+    formats: [tar.gz]
+    format_overrides:
+      - goos: windows
+        formats: [zip]
+    name_template: >-
+      {{ .ProjectName }}_{{ .Version }}_{{ .Os }}_{{ .Arch }}
+    files:
+      - LICENSE
+      - README.md
+
+checksum:
+  name_template: checksums.txt
+  algorithm: sha256
+
+nfpms:
+  - id: packages
+    package_name: muddauber
+    maintainer: Smiduweorc
+    description: Applies rules from a config file to GitHub and GitLab issues and pull requests.
+    license: ISC
+    formats:
+      - deb
+      - rpm
+    bindir: /usr/bin
+
+source:
+  enabled: true
+
+release:
+  github:
+    owner: Smiduweorc
+    name: muddauber
+  draft: false
+  prerelease: auto
+  # release.sh writes the changelog of the version into the tag message.
+  header: "{{ .TagBody }}"
+
+snapshot:
+  version_template: "{{ incpatch .Version }}-dev"
+
+changelog:
+  disable: true
