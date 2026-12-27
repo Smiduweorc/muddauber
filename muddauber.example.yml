@@ -1,0 +1,33 @@
+# Copy to .github/muddauber.yml or .gitlab/muddauber.yml.
+# Only the first rule that matches is used.
+
+# Exempt from every rule. A rule can also have its own bypass.
+bypass:
+  bots: true
+  # authors: [octocat]
+  # labels: [skip-template]
+
+rules:
+  - name: unfilled-template
+    when:
+      unfilled_template: true
+    comment: >-
+      This issue was closed automatically because the template was left
+      unfilled. Please open a new issue with the template filled out.
+    close: not_planned
+
+  # Conditions in one rule must all match. title and body are Go regular expressions:
+  # - name: cancelled-file-picker
+  #   when:
+  #     title: 'AbortError: .*The user aborted a request'
+  #   labels: [not-a-bug]
+  #   comment: This error appears when a file picker is cancelled.
+
+  # Also for GitLab merge requests. The names must be in your template:
+  # - name: incomplete-pr
+  #   on: pull_request
+  #   when:
+  #     missing_sections: [Summary, Testing]
+  #     unchecked: [I ran the tests]
+  #   comment: Please fill in the Summary and Testing sections.
+  #   fail: true
