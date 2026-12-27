@@ -2,6 +2,16 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.1.1] - 2026-12-27
+
+### Documentation
+
+- Use v0.1.1 in the ci examples
+
+### Miscellaneous Tasks
+
+- Publish a release when a version tag is pushed
+
 ## [0.1.0] - 2026-12-27
 
 ### Documentation
