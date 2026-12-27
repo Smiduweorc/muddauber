@@ -18,8 +18,20 @@ With Go 1.27.5 or later:
 go install github.com/Smiduweorc/muddauber/cmd/muddauber@latest
 ```
 
-Each [release](https://github.com/Smiduweorc/muddauber/releases) has binaries for
-Linux, macOS and Windows, and `.deb` and `.rpm` packages.
+Or download the binary, here for Linux on amd64:
+
+```sh
+curl -sSfLO https://github.com/Smiduweorc/muddauber/releases/download/v0.1.1/muddauber_0.1.1_linux_amd64.tar.gz
+sudo tar -xzf muddauber_0.1.1_linux_amd64.tar.gz -C /usr/local/bin muddauber
+```
+
+The [releases](https://github.com/Smiduweorc/muddauber/releases) also have builds for
+arm64, macOS and Windows, and `.deb` and `.rpm` packages. The archives and packages
+are signed from v0.1.1 on. To check one with the GitHub CLI:
+
+```sh
+gh attestation verify muddauber_0.1.1_linux_amd64.tar.gz --repo Smiduweorc/muddauber
+```
 
 ## Use
 
@@ -48,8 +60,9 @@ muddauber scan --platform gitlab --repo GROUP/NAME
 
 ### Issues
 
-On GitHub, run `muddauber check --apply` in a workflow for `issues` events. Give the
-job `issues: write` and set `GITHUB_TOKEN`.
+On GitHub, copy [examples/github-actions.yml](examples/github-actions.yml) to
+`.github/workflows/muddauber.yml`. It runs `muddauber check --apply` on new issues, and
+`muddauber check` on pull requests.
 
 GitLab does not start a pipeline for a new issue. Run this in a
 [scheduled pipeline](https://docs.gitlab.com/ci/pipelines/schedules/):
@@ -81,25 +94,8 @@ rules:
     fail: true
 ```
 
-On GitHub, run it in a workflow of its own:
-
-```yaml
-on:
-  pull_request:
-    types: [opened, edited, reopened, synchronize, ready_for_review]
-permissions:
-  contents: read
-jobs:
-  description:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v7
-        with:
-          # The rules of the target branch, so a pull request cannot change them.
-          ref: ${{ github.event.pull_request.base.sha }}
-      - run: curl -sSfL https://github.com/Smiduweorc/muddauber/releases/download/v0.1.1/muddauber_0.1.1_linux_amd64.tar.gz | sudo tar -xz -C /usr/local/bin muddauber
-      - run: muddauber check
-```
+On GitHub, use the same [workflow](examples/github-actions.yml). It reads the rules from
+the target branch, so a pull request cannot change them.
 
 On GitLab, in `.gitlab-ci.yml`, with an image that has git, curl and tar:
 
@@ -139,8 +135,7 @@ bypass:
 - GitLab does not mark every bot. List the others in `authors`.
 - `*` matches any text. `renovate*` also exempts a stranger called `renovate-fan`.
 - Anyone can write a title that fits `title`.
-- On GitHub, add `labeled` and `unlabeled` to the workflow's `types` if you use
-  `labels`. On GitLab, retry the job after adding the label.
+- On GitLab, retry the job after adding a label. The GitHub workflow runs again by itself.
 
 ## Config
 

@@ -1,0 +1,43 @@
+# Copy to .github/workflows/muddauber.yml. The rules go in .github/muddauber.yml.
+name: muddauber
+
+on:
+  issues:
+    types: [opened]
+  pull_request:
+    types: [opened, edited, reopened, synchronize, ready_for_review, labeled, unlabeled]
+
+permissions:
+  contents: read
+
+env:
+  MUDDAUBER_VERSION: 0.1.1
+
+jobs:
+  # Comments on, labels or closes a new issue.
+  issue:
+    if: github.event_name == 'issues'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - uses: actions/checkout@v7
+      - name: Install muddauber
+        run: curl -sSfL "https://github.com/Smiduweorc/muddauber/releases/download/v${MUDDAUBER_VERSION}/muddauber_${MUDDAUBER_VERSION}_linux_amd64.tar.gz" | sudo tar -xz -C /usr/local/bin muddauber
+      - run: muddauber check --apply
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+
+  # Fails while the description is incomplete. Make this check required to block the merge.
+  description:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          # The rules of the target branch, so a pull request cannot change them.
+          ref: ${{ github.event.pull_request.base.sha }}
+      - name: Install muddauber
+        run: curl -sSfL "https://github.com/Smiduweorc/muddauber/releases/download/v${MUDDAUBER_VERSION}/muddauber_${MUDDAUBER_VERSION}_linux_amd64.tar.gz" | sudo tar -xz -C /usr/local/bin muddauber
+      - run: muddauber check
